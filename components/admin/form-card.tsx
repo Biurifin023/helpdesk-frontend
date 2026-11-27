@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
 type FormCardProps = {
@@ -8,6 +10,7 @@ type FormCardProps = {
   backHref: string;
   submitLabel?: string;
   children: ReactNode;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
 
 export function FormCard({
@@ -16,6 +19,7 @@ export function FormCard({
   backHref,
   submitLabel = "Salvar",
   children,
+  onSubmit,
 }: FormCardProps) {
   return (
     <div className="flex max-w-[480px] flex-col gap-6">
@@ -25,18 +29,22 @@ export function FormCard({
         </Link>
         <h1 className="text-xl font-bold text-blue-dark">{title}</h1>
       </div>
-      <div className="flex flex-col gap-8 rounded-[10px] border border-gray-500 p-7">
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        className="flex flex-col gap-8 rounded-[10px] border border-gray-500 p-7"
+      >
         {subtitle ? <p className="text-xs text-gray-300">{subtitle}</p> : null}
         <div className="flex flex-col gap-5">{children}</div>
         <div className="flex gap-2">
           <Button href={backHref} variant="secondary" className="flex-1">
             Cancelar
           </Button>
-          <Button href={backHref} className="flex-1">
+          <Button type="submit" className="flex-1">
             {submitLabel}
           </Button>
         </div>
-      </div>
+      </form>
     </div>
   );
 }

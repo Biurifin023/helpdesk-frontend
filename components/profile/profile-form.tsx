@@ -1,9 +1,15 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { AppShell } from "@/components/layout/app-shell";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { technicians, clients } from "@/lib/mock-data";
+import { profileSchema, type ProfileInput } from "@/lib/validations/profile";
 
 type ProfilePageProps = {
   role: "tecnico" | "cliente";
@@ -12,9 +18,26 @@ type ProfilePageProps = {
 const card = "flex flex-col gap-5 rounded-[10px] border border-gray-500 bg-white p-6";
 
 export function ProfilePage({ role }: ProfilePageProps) {
+  const router = useRouter();
   const isTech = role === "tecnico";
   const user = isTech ? technicians[0] : clients[0];
   const base = isTech ? "/tecnico" : "/cliente";
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<ProfileInput>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      name: user.name,
+      email: user.email,
+    },
+  });
+
+  function onSubmit(_data: ProfileInput) {
+    router.push(`${base}/chamados`);
+  }
 
   return (
     <AppShell role={isTech ? "TÉCNICO" : "CLIENTE"} activeHref={`${base}/chamados`}>
@@ -22,16 +45,25 @@ export function ProfilePage({ role }: ProfilePageProps) {
         <h1 className="text-xl font-bold text-blue-dark">Perfil</h1>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <section className={card}>
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className={card}>
             <h2 className="text-md font-bold text-gray-200">Dados pessoais</h2>
             <div className="flex items-center gap-4">
               <Avatar initials={user.initials} size="lg" />
-              <Button variant="secondary" className="h-8 text-xs">
+              <Button type="button" variant="secondary" className="h-8 text-xs">
                 Nova imagem
               </Button>
             </div>
-            <Input label="Nome" defaultValue={user.name} />
-            <Input label="E-mail" type="email" defaultValue={user.email} />
+            <Input
+              label="Nome"
+              error={errors.name?.message}
+              {...register("name")}
+            />
+            <Input
+              label="E-mail"
+              type="email"
+              error={errors.email?.message}
+              {...register("email")}
+            />
             <div className="flex items-end gap-4">
               <Input label="Senha" type="password" defaultValue="12345678" readOnly />
               <Link
@@ -45,9 +77,11 @@ export function ProfilePage({ role }: ProfilePageProps) {
               <Button href={`${base}/chamados`} variant="secondary" className="flex-1">
                 Cancelar
               </Button>
-              <Button className="flex-1">Salvar</Button>
+              <Button type="submit" className="flex-1" disabled={isSubmitting}>
+                Salvar
+              </Button>
             </div>
-          </section>
+          </form>
 
           {isTech ? (
             <section className={card}>
