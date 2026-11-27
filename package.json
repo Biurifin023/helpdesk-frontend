@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint"
   },
+  
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
     "next": "16.4.6",
