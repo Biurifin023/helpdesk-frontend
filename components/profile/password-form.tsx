@@ -34,7 +34,7 @@ export function PasswordPage({ role }: PasswordPageProps) {
 
   return (
     <AppShell role={isTech ? "TÉCNICO" : "CLIENTE"} activeHref={`${base}/chamados`}>
-      <div className="mx-auto flex w-full max-w-[480px] flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-120 flex-col gap-6">
         <h1 className="text-xl font-bold text-blue-dark">Alterar senha</h1>
 
         <form

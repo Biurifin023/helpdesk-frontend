@@ -56,7 +56,7 @@ export function AdditionalServiceForm({
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
-        className="flex w-full max-w-[440px] flex-col rounded-[10px] bg-white"
+        className="flex w-full max-w-110 flex-col rounded-[10px] bg-white"
       >
         <header className="flex items-center justify-between border-b border-gray-500 px-7 py-5">
           <h2 id="servico-adicional-title" className="text-md font-bold text-gray-200">

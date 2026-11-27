@@ -43,7 +43,7 @@ export function TicketDetail({ ticket, role }: TicketDetailProps) {
   const isTech = role === "tecnico";
 
   return (
-    <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-250 flex-col gap-6">
       <Link
         href={base}
         className="inline-flex w-fit items-center gap-2 text-xs font-bold text-gray-300 hover:text-gray-200"

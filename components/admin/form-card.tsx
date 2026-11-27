@@ -22,7 +22,7 @@ export function FormCard({
   onSubmit,
 }: FormCardProps) {
   return (
-    <div className="flex max-w-[480px] flex-col gap-6">
+    <div className="flex max-w-120 flex-col gap-6">
       <div className="flex flex-col gap-3">
         <Link href={backHref} className="text-xs font-bold text-gray-300 hover:text-gray-200">
           ← Voltar

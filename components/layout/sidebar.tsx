@@ -21,7 +21,7 @@ export function Sidebar({ role = "ADMIN", activeHref }: SidebarProps) {
   const user = userByRole[role];
 
   return (
-    <aside className="hidden h-screen w-[200px] shrink-0 flex-col bg-gray-100 text-gray-500 lg:flex">
+    <aside className="hidden h-screen w-50 shrink-0 flex-col bg-gray-100 text-gray-500 lg:flex">
       <div className="px-5 py-6">
         <Logo variant="light" role={role} />
       </div>

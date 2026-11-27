@@ -31,7 +31,7 @@ export function MobileHeader({ role, activeHref }: MobileHeaderProps) {
 
   return (
     <>
-      <header className="flex h-[92px] items-center justify-between gap-3 bg-gray-100 px-6 lg:hidden">
+      <header className="flex h-23 items-center justify-between gap-3 bg-gray-100 px-6 lg:hidden">
         <button
           type="button"
           aria-label="Abrir menu"

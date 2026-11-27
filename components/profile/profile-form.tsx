@@ -41,7 +41,7 @@ export function ProfilePage({ role }: ProfilePageProps) {
 
   return (
     <AppShell role={isTech ? "TÉCNICO" : "CLIENTE"} activeHref={`${base}/chamados`}>
-      <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-250 flex-col gap-6">
         <h1 className="text-xl font-bold text-blue-dark">Perfil</h1>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
