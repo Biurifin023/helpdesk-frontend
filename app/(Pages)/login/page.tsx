@@ -1,15 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthShell } from "@/components/layout/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { homeByRole, loginRequest, saveSession } from "@/lib/auth";
 import { loginSchema, type LoginInput } from "@/lib/validations/auth";
 
 export default function LoginPage() {
   const router = useRouter();
+  const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -18,8 +21,18 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
-  function onSubmit(_data: LoginInput) {
-    router.push("/admin/chamados");
+  async function onSubmit(data: LoginInput) {
+    setFormError(null);
+
+    try {
+      const result = await loginRequest(data);
+      saveSession(result.token, result.user);
+      router.push(homeByRole(result.user.role));
+    } catch (error) {
+      setFormError(
+        error instanceof Error ? error.message : "Falha ao entrar",
+      );
+    }
   }
 
   return (
@@ -53,9 +66,12 @@ export default function LoginPage() {
               error={errors.password?.message}
               {...register("password")}
             />
+            {formError ? (
+              <p className="text-xs text-feedback-danger">{formError}</p>
+            ) : null}
           </div>
           <Button type="submit" className="w-full" disabled={isSubmitting}>
-            Entrar
+            {isSubmitting ? "Entrando..." : "Entrar"}
           </Button>
         </form>
 

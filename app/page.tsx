@@ -1,5 +1,7 @@
-import { redirect } from "next/navigation";
-
 export default function Home() {
-  redirect("/login");
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-gray-100 text-sm text-gray-400">
+      Redirecionando...
+    </div>
+  );
 }

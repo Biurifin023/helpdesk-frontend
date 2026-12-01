@@ -1,15 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthShell } from "@/components/layout/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { homeByRole, registerRequest, saveSession } from "@/lib/auth";
 import { registerSchema, type RegisterInput } from "@/lib/validations/auth";
 
 export default function CadastroPage() {
   const router = useRouter();
+  const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -18,8 +21,18 @@ export default function CadastroPage() {
     resolver: zodResolver(registerSchema),
   });
 
-  function onSubmit(_data: RegisterInput) {
-    router.push("/cliente/chamados");
+  async function onSubmit(data: RegisterInput) {
+    setFormError(null);
+
+    try {
+      const result = await registerRequest(data);
+      saveSession(result.token, result.user);
+      router.push(homeByRole(result.user.role));
+    } catch (error) {
+      setFormError(
+        error instanceof Error ? error.message : "Falha ao cadastrar",
+      );
+    }
   }
 
   return (
@@ -62,9 +75,12 @@ export default function CadastroPage() {
               error={errors.password?.message}
               {...register("password")}
             />
+            {formError ? (
+              <p className="text-xs text-feedback-danger">{formError}</p>
+            ) : null}
           </div>
           <Button type="submit" className="w-full" disabled={isSubmitting}>
-            Cadastrar
+            {isSubmitting ? "Cadastrando..." : "Cadastrar"}
           </Button>
         </form>
 

@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { Logo } from "@/components/ui/logo";
 import { NavIcon } from "@/components/layout/nav-icons";
+import { clearSession, getStoredUser } from "@/lib/auth";
+import { initialsFromName } from "@/lib/roles";
 import {
   navByRole,
   profileByRole,
@@ -18,9 +21,21 @@ type MobileHeaderProps = {
 };
 
 export function MobileHeader({ role, activeHref }: MobileHeaderProps) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const items = navByRole[role];
-  const user = userByRole[role];
+  const fallback = userByRole[role];
+  const [user, setUser] = useState(fallback);
+
+  useEffect(() => {
+    const stored = getStoredUser();
+    if (!stored) return;
+    setUser({
+      name: stored.name,
+      email: stored.email,
+      initials: initialsFromName(stored.name),
+    });
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -28,6 +43,12 @@ export function MobileHeader({ role, activeHref }: MobileHeaderProps) {
       document.body.style.overflow = "";
     };
   }, [open]);
+
+  function handleLogout() {
+    clearSession();
+    setOpen(false);
+    router.replace("/login");
+  }
 
   return (
     <>
@@ -106,17 +127,26 @@ export function MobileHeader({ role, activeHref }: MobileHeaderProps) {
               })}
             </nav>
 
-            <Link
-              href={profileByRole[role]}
-              onClick={() => setOpen(false)}
-              className="mt-auto flex items-center gap-3 border-t border-gray-200 px-4 py-5"
-            >
-              <Avatar initials={user.initials} size="md" />
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate text-xs font-bold text-white">{user.name}</span>
-                <span className="truncate text-xxs text-gray-400">{user.email}</span>
-              </div>
-            </Link>
+            <div className="mt-auto border-t border-gray-200">
+              <Link
+                href={profileByRole[role]}
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 px-4 py-4"
+              >
+                <Avatar initials={user.initials} size="md" />
+                <div className="flex min-w-0 flex-col">
+                  <span className="truncate text-xs font-bold text-white">{user.name}</span>
+                  <span className="truncate text-xxs text-gray-400">{user.email}</span>
+                </div>
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full px-4 pb-5 text-left text-xs font-bold text-gray-400 hover:text-white"
+              >
+                Sair
+              </button>
+            </div>
           </aside>
         </div>
       ) : null}
