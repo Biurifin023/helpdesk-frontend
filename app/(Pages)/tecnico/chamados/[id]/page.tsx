@@ -1,20 +1,19 @@
-import { notFound } from "next/navigation";
-import { AppShell } from "@/components/layout/app-shell";
-import { TicketDetail } from "@/components/tickets/ticket-detail";
-import { tickets } from "@/lib/mock-data";
+"use client";
 
-export default async function TecnicoChamadoDetalhePage({
+import { use } from "react";
+import { AppShell } from "@/components/layout/app-shell";
+import { TicketDetailLoader } from "@/components/tickets/ticket-detail-loader";
+
+export default function TecnicoChamadoDetalhePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
-  const ticket = tickets.find((t) => t.id === id);
-  if (!ticket) notFound();
+  const { id } = use(params);
 
   return (
     <AppShell role="TÉCNICO" activeHref="/tecnico/chamados">
-      <TicketDetail ticket={ticket} role="tecnico" />
+      <TicketDetailLoader id={id} role="tecnico" />
     </AppShell>
   );
 }

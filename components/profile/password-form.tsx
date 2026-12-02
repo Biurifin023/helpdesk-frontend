@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { apiFetch } from "@/lib/http";
 import {
   changePasswordSchema,
   type ChangePasswordInput,
@@ -19,17 +21,43 @@ export function PasswordPage({ role }: PasswordPageProps) {
   const router = useRouter();
   const isTech = role === "tecnico";
   const base = isTech ? "/tecnico" : "/cliente";
+  const [formError, setFormError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<ChangePasswordInput>({
     resolver: zodResolver(changePasswordSchema),
   });
 
-  function onSubmit(_data: ChangePasswordInput) {
-    router.push(`${base}/perfil`);
+  async function onSubmit(data: ChangePasswordInput) {
+    setFormError(null);
+    setSuccess(null);
+
+    if (!isTech) {
+      setFormError(
+        "Cliente ainda não possui endpoint próprio para alterar senha. Peça ao administrador.",
+      );
+      return;
+    }
+
+    try {
+      await apiFetch<{ message: string }>("/auth/password", {
+        method: "PATCH",
+        body: JSON.stringify({
+          currentPassword: data.currentPassword,
+          newPassword: data.newPassword,
+        }),
+      });
+      setSuccess("Senha alterada com sucesso");
+      reset();
+      setTimeout(() => router.push(`${base}/perfil`), 800);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Falha ao alterar senha");
+    }
   }
 
   return (
@@ -53,26 +81,29 @@ export function PasswordPage({ role }: PasswordPageProps) {
           <Input
             label="Nova senha"
             type="password"
-            placeholder="Digite sua nova senha"
+            placeholder="Digite a nova senha"
             autoComplete="new-password"
-            hint="Mínimo de 6 dígitos"
             error={errors.newPassword?.message}
             {...register("newPassword")}
           />
           <Input
             label="Confirmar nova senha"
             type="password"
-            placeholder="Repita a nova senha"
+            placeholder="Confirme a nova senha"
             autoComplete="new-password"
             error={errors.confirmPassword?.message}
             {...register("confirmPassword")}
           />
-          <div className="flex gap-2 pt-2">
+          {formError ? (
+            <p className="text-xs text-feedback-danger">{formError}</p>
+          ) : null}
+          {success ? <p className="text-xs text-feedback-done">{success}</p> : null}
+          <div className="flex gap-2">
             <Button href={`${base}/perfil`} variant="secondary" className="flex-1">
               Cancelar
             </Button>
             <Button type="submit" className="flex-1" disabled={isSubmitting}>
-              Salvar
+              {isSubmitting ? "Salvando..." : "Salvar"}
             </Button>
           </div>
         </form>

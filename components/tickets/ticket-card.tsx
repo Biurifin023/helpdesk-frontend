@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/ui/avatar";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { CheckIcon, ClockIcon, PencilIcon } from "@/components/tickets/ticket-icons";
-import type { Ticket } from "@/lib/mock-data";
+import type { Ticket } from "@/lib/types";
 
 type TicketCardProps = {
   ticket: Ticket;

@@ -2,32 +2,34 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CloseIcon } from "@/components/tickets/ticket-icons";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import type { Service } from "@/lib/mock-data";
+import { addTicketAdditionalService } from "@/lib/api/tickets";
+import type { Service } from "@/lib/types";
 import {
   additionalServiceSchema,
   type AdditionalServiceInput,
 } from "@/lib/validations/ticket";
 
 type AdditionalServiceFormProps = {
+  ticketId: string;
   detailHref: string;
   services: Service[];
   defaultServiceId?: string;
-  defaultValue?: string;
 };
 
 export function AdditionalServiceForm({
+  ticketId,
   detailHref,
   services,
   defaultServiceId,
-  defaultValue = "R$ 250,00",
 }: AdditionalServiceFormProps) {
   const router = useRouter();
+  const [formError, setFormError] = useState<string | null>(null);
   const activeServices = services.filter((s) => s.active);
 
   const {
@@ -38,12 +40,20 @@ export function AdditionalServiceForm({
     resolver: zodResolver(additionalServiceSchema),
     defaultValues: {
       serviceId: defaultServiceId ?? activeServices[0]?.id ?? "",
-      value: defaultValue,
     },
   });
 
-  function onSubmit(_data: AdditionalServiceInput) {
-    router.push(detailHref);
+  async function onSubmit(data: AdditionalServiceInput) {
+    setFormError(null);
+    try {
+      await addTicketAdditionalService(ticketId, data.serviceId);
+      router.push(detailHref);
+      router.refresh();
+    } catch (err) {
+      setFormError(
+        err instanceof Error ? err.message : "Falha ao adicionar serviço",
+      );
+    }
   }
 
   return (
@@ -59,7 +69,10 @@ export function AdditionalServiceForm({
         className="flex w-full max-w-110 flex-col rounded-[10px] bg-white"
       >
         <header className="flex items-center justify-between border-b border-gray-500 px-7 py-5">
-          <h2 id="servico-adicional-title" className="text-md font-bold text-gray-200">
+          <h2
+            id="servico-adicional-title"
+            className="text-md font-bold text-gray-200"
+          >
             Serviço adicional
           </h2>
           <Link
@@ -79,20 +92,18 @@ export function AdditionalServiceForm({
           >
             {activeServices.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}
+                {s.name} — {s.value}
               </option>
             ))}
           </Select>
-          <Input
-            label="Valor"
-            error={errors.value?.message}
-            {...register("value")}
-          />
+          {formError ? (
+            <p className="text-xs text-feedback-danger">{formError}</p>
+          ) : null}
         </div>
 
         <footer className="border-t border-gray-500 px-7 py-5">
           <Button type="submit" className="w-full" disabled={isSubmitting}>
-            Confirmar
+            {isSubmitting ? "Salvando..." : "Confirmar"}
           </Button>
         </footer>
       </form>

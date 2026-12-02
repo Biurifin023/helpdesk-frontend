@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -9,12 +12,12 @@ import {
   ClockIcon,
   PlusIcon,
 } from "@/components/tickets/ticket-icons";
-import { ticketExtras, type Ticket } from "@/lib/mock-data";
+import { updateTicketStatus } from "@/lib/api/tickets";
+import type { Ticket } from "@/lib/types";
 
 type TicketDetailProps = {
   ticket: Ticket;
-  /** "tecnico" shows status actions + add service; "cliente" is read-only */
-  role: "tecnico" | "cliente";
+  role: "tecnico" | "cliente" | "admin";
 };
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -26,7 +29,15 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function PersonRow({ initials, name, email }: { initials: string; name: string; email: string }) {
+function PersonRow({
+  initials,
+  name,
+  email,
+}: {
+  initials: string;
+  name: string;
+  email: string;
+}) {
   return (
     <div className="flex items-center gap-2">
       <Avatar initials={initials} size="md" />
@@ -38,9 +49,33 @@ function PersonRow({ initials, name, email }: { initials: string; name: string; 
   );
 }
 
-export function TicketDetail({ ticket, role }: TicketDetailProps) {
-  const base = role === "tecnico" ? "/tecnico/chamados" : "/cliente/chamados";
+export function TicketDetail({ ticket: initialTicket, role }: TicketDetailProps) {
+  const router = useRouter();
+  const [ticket, setTicket] = useState(initialTicket);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const base =
+    role === "tecnico"
+      ? "/tecnico/chamados"
+      : role === "admin"
+        ? "/admin/chamados"
+        : "/cliente/chamados";
   const isTech = role === "tecnico";
+
+  async function changeStatus(next: "progress" | "done") {
+    setBusy(true);
+    setError(null);
+    try {
+      const updated = await updateTicketStatus(ticket.id, next);
+      setTicket(updated);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao alterar status");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-250 flex-col gap-6">
@@ -57,13 +92,23 @@ export function TicketDetail({ ticket, role }: TicketDetailProps) {
         {isTech && ticket.status !== "done" ? (
           <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
             {ticket.status === "open" ? (
-              <Button variant="secondary" className="w-full lg:w-auto">
+              <Button
+                variant="secondary"
+                className="w-full lg:w-auto"
+                disabled={busy}
+                onClick={() => void changeStatus("progress")}
+              >
                 <ClockIcon size={16} />
                 Iniciar atendimento
               </Button>
             ) : null}
             {ticket.status === "progress" ? (
-              <Button variant="secondary" className="w-full lg:w-auto">
+              <Button
+                variant="secondary"
+                className="w-full lg:w-auto"
+                disabled={busy}
+                onClick={() => void changeStatus("done")}
+              >
                 <CheckIcon size={16} />
                 Encerrar chamado
               </Button>
@@ -71,6 +116,8 @@ export function TicketDetail({ ticket, role }: TicketDetailProps) {
           </div>
         ) : null}
       </div>
+
+      {error ? <p className="text-sm text-feedback-danger">{error}</p> : null}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
         <section className="flex flex-col gap-5 rounded-[10px] border border-gray-500 bg-gray-600 p-5 lg:p-6">
@@ -118,7 +165,7 @@ export function TicketDetail({ ticket, role }: TicketDetailProps) {
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-gray-400">Adicionais</span>
-                {isTech ? (
+                {isTech && ticket.status !== "done" ? (
                   <Link
                     href={`/tecnico/chamados/${ticket.id}/servico`}
                     aria-label="Adicionar serviço"
@@ -128,12 +175,19 @@ export function TicketDetail({ ticket, role }: TicketDetailProps) {
                   </Link>
                 ) : null}
               </div>
-              {ticketExtras.map((extra) => (
-                <div key={extra.name} className="flex items-center justify-between text-xs text-gray-200">
-                  <span>{extra.name}</span>
-                  <span>{extra.value}</span>
-                </div>
-              ))}
+              {ticket.extras.length === 0 ? (
+                <span className="text-xs text-gray-400">Nenhum adicional</span>
+              ) : (
+                ticket.extras.map((extra) => (
+                  <div
+                    key={extra.id}
+                    className="flex items-center justify-between text-xs text-gray-200"
+                  >
+                    <span>{extra.name}</span>
+                    <span>{extra.value}</span>
+                  </div>
+                ))
+              )}
             </div>
 
             <div className="flex items-center justify-between border-t border-gray-500 pt-4">

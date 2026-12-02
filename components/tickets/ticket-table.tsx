@@ -1,7 +1,7 @@
 import { Avatar } from "@/components/ui/avatar";
 import { EditLink, ViewLink } from "@/components/ui/icon-link";
 import { StatusBadge } from "@/components/ui/status-badge";
-import type { Ticket } from "@/lib/mock-data";
+import type { Ticket } from "@/lib/types";
 
 type TicketTableProps = {
   tickets: Ticket[];

@@ -1,20 +1,57 @@
-import { notFound } from "next/navigation";
+"use client";
+
+import { use, useEffect, useState } from "react";
 import { ClientForm } from "@/components/admin/client-form";
 import { AppShell } from "@/components/layout/app-shell";
-import { clients } from "@/lib/mock-data";
+import {
+  ErrorState,
+  LoadingState,
+} from "@/components/ui/async-state";
+import { getClient } from "@/lib/api/users";
+import type { Client } from "@/lib/types";
 
-export default async function EditarClientePage({
+export default function EditarClientePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
-  const client = clients.find((c) => c.id === id);
-  if (!client) notFound();
+  const { id } = use(params);
+  const [client, setClient] = useState<Client | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      setLoading(true);
+      setError(null);
+      try {
+        const found = await getClient(id);
+        if (!cancelled) {
+          if (!found) setError("Cliente não encontrado");
+          setClient(found);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Erro ao carregar cliente");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   return (
     <AppShell role="ADMIN" activeHref="/admin/clientes">
-      <ClientForm client={client} />
+      {loading ? <LoadingState /> : null}
+      {error ? <ErrorState message={error} /> : null}
+      {client ? <ClientForm client={client} /> : null}
     </AppShell>
   );
 }

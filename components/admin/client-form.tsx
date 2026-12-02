@@ -1,19 +1,22 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormCard } from "@/components/admin/form-card";
 import { Input } from "@/components/ui/input";
-import type { Client } from "@/lib/mock-data";
+import { updateClient } from "@/lib/api/users";
+import type { Client } from "@/lib/types";
 import { clientSchema, type ClientInput } from "@/lib/validations/admin";
 
 export function ClientForm({ client }: { client: Client }) {
   const router = useRouter();
+  const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<ClientInput>({
     resolver: zodResolver(clientSchema),
     defaultValues: {
@@ -22,8 +25,14 @@ export function ClientForm({ client }: { client: Client }) {
     },
   });
 
-  function onSubmit(_data: ClientInput) {
-    router.push("/admin/clientes");
+  async function onSubmit(data: ClientInput) {
+    setFormError(null);
+    try {
+      await updateClient(client.id, data);
+      router.push("/admin/clientes");
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Falha ao atualizar cliente");
+    }
   }
 
   return (
@@ -33,17 +42,17 @@ export function ClientForm({ client }: { client: Client }) {
       backHref="/admin/clientes"
       onSubmit={handleSubmit(onSubmit)}
     >
-      <Input
-        label="Nome"
-        error={errors.name?.message}
-        {...register("name")}
-      />
+      <Input label="Nome" error={errors.name?.message} {...register("name")} />
       <Input
         label="E-mail"
         type="email"
         error={errors.email?.message}
         {...register("email")}
       />
+      {formError ? <p className="text-xs text-feedback-danger">{formError}</p> : null}
+      {isSubmitting ? (
+        <p className="text-xs text-gray-400">Salvando...</p>
+      ) : null}
     </FormCard>
   );
 }
