@@ -13,7 +13,7 @@ import {
   PlusIcon,
 } from "@/components/tickets/ticket-icons";
 import { updateTicketStatus } from "@/lib/api/tickets";
-import type { Ticket } from "@/lib/types";
+import type { Ticket, TicketStatus } from "@/lib/types";
 
 type TicketDetailProps = {
   ticket: Ticket;
@@ -33,14 +33,16 @@ function PersonRow({
   initials,
   name,
   email,
+  src,
 }: {
   initials: string;
   name: string;
   email: string;
+  src?: string | null;
 }) {
   return (
     <div className="flex items-center gap-2">
-      <Avatar initials={initials} size="md" />
+      <Avatar initials={initials} size="md" src={src} />
       <div className="flex min-w-0 flex-col">
         <span className="truncate text-sm text-gray-200">{name}</span>
         <span className="truncate text-xs text-gray-400">{email}</span>
@@ -61,9 +63,9 @@ export function TicketDetail({ ticket: initialTicket, role }: TicketDetailProps)
       : role === "admin"
         ? "/admin/chamados"
         : "/cliente/chamados";
-  const isTech = role === "tecnico";
+  const canManageStatus = role === "tecnico" || role === "admin";
 
-  async function changeStatus(next: "progress" | "done") {
+  async function changeStatus(next: TicketStatus) {
     setBusy(true);
     setError(null);
     try {
@@ -89,7 +91,7 @@ export function TicketDetail({ ticket: initialTicket, role }: TicketDetailProps)
 
       <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <h1 className="text-xl font-bold text-blue-dark">Chamado detalhado</h1>
-        {isTech && ticket.status !== "done" ? (
+        {canManageStatus ? (
           <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
             {ticket.status === "open" ? (
               <Button
@@ -111,6 +113,27 @@ export function TicketDetail({ ticket: initialTicket, role }: TicketDetailProps)
               >
                 <CheckIcon size={16} />
                 Encerrar chamado
+              </Button>
+            ) : null}
+            {role === "admin" && ticket.status === "open" ? (
+              <Button
+                variant="secondary"
+                className="w-full lg:w-auto"
+                disabled={busy}
+                onClick={() => void changeStatus("done")}
+              >
+                <CheckIcon size={16} />
+                Encerrar chamado
+              </Button>
+            ) : null}
+            {role === "admin" && ticket.status !== "open" ? (
+              <Button
+                variant="secondary"
+                className="w-full lg:w-auto"
+                disabled={busy}
+                onClick={() => void changeStatus("open")}
+              >
+                Reabrir
               </Button>
             ) : null}
           </div>
@@ -144,6 +167,7 @@ export function TicketDetail({ ticket: initialTicket, role }: TicketDetailProps)
               initials={ticket.client.initials}
               name={ticket.client.name}
               email={ticket.client.email}
+              src={ticket.client.avatarUrl}
             />
           </Field>
         </section>
@@ -155,17 +179,18 @@ export function TicketDetail({ ticket: initialTicket, role }: TicketDetailProps)
               initials={ticket.technician.initials}
               name={ticket.technician.name}
               email={ticket.technician.email}
+              src={ticket.technician.avatarUrl}
             />
           </section>
 
           <section className="flex flex-col gap-4 rounded-[10px] border border-gray-500 bg-gray-600 p-5 lg:p-6">
             <h2 className="text-sm font-bold text-gray-300">Valores</h2>
-            <Field label="Preço base">{ticket.value}</Field>
+            <Field label="Preço base">{ticket.baseValue}</Field>
 
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-gray-400">Adicionais</span>
-                {isTech && ticket.status !== "done" ? (
+                {role === "tecnico" && ticket.status !== "done" ? (
                   <Link
                     href={`/tecnico/chamados/${ticket.id}/servico`}
                     aria-label="Adicionar serviço"

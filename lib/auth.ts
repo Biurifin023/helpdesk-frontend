@@ -11,6 +11,7 @@ export type AuthUser = {
   name: string;
   email: string;
   role: "ADMIN" | "TECNICO" | "CLIENTE";
+  avatarUrl?: string | null;
 };
 
 export type AuthResponse = {

@@ -39,6 +39,8 @@ export type Ticket = {
   serviceId: string;
   value: string;
   price: number;
+  basePrice: number;
+  baseValue: string;
   status: TicketStatus;
   client: Client;
   technician: Technician;

@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { apiFetch } from "@/lib/http";
+import { changeOwnPassword } from "@/lib/api/profile";
 import {
   changePasswordSchema,
   type ChangePasswordInput,
@@ -37,20 +37,10 @@ export function PasswordPage({ role }: PasswordPageProps) {
     setFormError(null);
     setSuccess(null);
 
-    if (!isTech) {
-      setFormError(
-        "Cliente ainda não possui endpoint próprio para alterar senha. Peça ao administrador.",
-      );
-      return;
-    }
-
     try {
-      await apiFetch<{ message: string }>("/auth/password", {
-        method: "PATCH",
-        body: JSON.stringify({
-          currentPassword: data.currentPassword,
-          newPassword: data.newPassword,
-        }),
+      await changeOwnPassword({
+        currentPassword: data.currentPassword,
+        newPassword: data.newPassword,
       });
       setSuccess("Senha alterada com sucesso");
       reset();

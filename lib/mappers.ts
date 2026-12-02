@@ -92,6 +92,7 @@ export function mapTicket(ticket: ApiTicket): Ticket {
   }));
 
   const technician = mapPerson(ticket.technician);
+  const basePrice = Number(ticket.service?.price ?? 0);
 
   return {
     id: ticket.id,
@@ -101,6 +102,8 @@ export function mapTicket(ticket: ApiTicket): Ticket {
     serviceId: ticket.service?.id ?? "",
     price: Number(ticket.price),
     value: formatBRL(Number(ticket.price)),
+    basePrice,
+    baseValue: formatBRL(basePrice),
     status: statusMap[ticket.status],
     client: mapPerson(ticket.client),
     technician: {
