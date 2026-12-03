@@ -118,3 +118,18 @@ public/og-image.png
 ```
 
 Tamanho recomendado: **1200×630**.
+
+## Deploy (produção)
+
+- **Plataforma:** [Vercel](https://vercel.com)
+- **URL pública do front:** [https://helpdesk-frontend-phi-eight.vercel.app](https://helpdesk-frontend-phi-eight.vercel.app)
+- **API em produção:** [https://helpdesk-api-xeu1.onrender.com](https://helpdesk-api-xeu1.onrender.com)
+
+### Variáveis na Vercel
+
+```env
+NEXT_PUBLIC_API_URL=https://helpdesk-api-xeu1.onrender.com
+NEXT_PUBLIC_APP_URL=https://helpdesk-frontend-phi-eight.vercel.app
+```
+
+Depois de alterar as variáveis, faça um **Redeploy** do projeto.
