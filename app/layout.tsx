@@ -34,9 +34,9 @@ export const metadata: Metadata = {
     "cliente",
     "administrador",
   ],
-  authors: [{ name: "HelpDesk" }],
-  creator: "HelpDesk",
-  publisher: "HelpDesk",
+  authors: [{ name: "Vitor Luiz" }],
+  creator: "Vitor Luiz",
+  publisher: "Vitor Luiz",
   category: "technology",
   formatDetection: {
     email: false,
