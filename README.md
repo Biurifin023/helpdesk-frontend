@@ -1,36 +1,120 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HelpDesk Frontend
 
-## Getting Started
+Interface web do sistema **HelpDesk** — plataforma de chamados de suporte com painéis para **administrador**, **técnico** e **cliente**.
 
-First, run the development server:
+Consome a API REST que fica na pasta `api` (porta `3333` por padrão).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Tecnologias
+
+| Tecnologia | Uso |
+|---|---|
+| **Next.js 16** (App Router) | Framework React |
+| **React 19** | UI |
+| **TypeScript** | Tipagem |
+| **Tailwind CSS 4** | Estilos |
+| **React Hook Form** | Formulários |
+| **Zod** | Validação no client |
+| **@hookform/resolvers** | Integração RHF + Zod |
+
+## O que cada perfil faz
+
+- **Cliente** — criar e acompanhar chamados, editar perfil/avatar/senha
+- **Técnico** — ver chamados atribuídos, alterar status, adicionar serviços
+- **Admin** — gerenciar técnicos, clientes, serviços e acompanhar todos os chamados
+
+## Estrutura
+
+```text
+help-desk/
+├── app/
+│   ├── (Pages)/
+│   │   ├── login/ cadastro/
+│   │   ├── admin/
+│   │   ├── tecnico/
+│   │   └── cliente/
+│   ├── layout.tsx      # Metadata / SEO
+│   └── globals.css
+├── components/         # UI, layout, formulários, tickets
+├── lib/
+│   ├── api/            # Clients HTTP da API
+│   ├── auth.ts         # Sessão (token + cookies de role)
+│   └── validations/    # Schemas Zod
+├── public/
+│   ├── assets/         # Logo e imagens de UI
+│   └── og-image.png    # Imagem de compartilhamento (OG/Twitter)
+└── proxy.ts            # Proteção de rotas por sessão/role
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Pré-requisitos
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Node.js 20+
+- npm
+- API HelpDesk rodando em `http://localhost:3333` (veja o README da pasta `api`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Variáveis de ambiente
 
-## Learn More
+Crie `.env.local` na pasta `help-desk`:
 
-To learn more about Next.js, take a look at the following resources:
+```env
+# URL da API (obrigatória no browser)
+NEXT_PUBLIC_API_URL=http://localhost:3333
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# URL pública do front (SEO / Open Graph em produção)
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Como rodar
 
-## Deploy on Vercel
+Na pasta `help-desk`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm install
+npm run dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+App em [http://localhost:3000](http://localhost:3000).
+
+Em outro terminal, suba a API (exemplo com Docker):
+
+```bash
+cd ../api
+npm run docker:up
+```
+
+### Produção local
+
+```bash
+npm run build
+npm start
+```
+
+## Contas para testar
+
+Use as contas criadas pelo seed da API:
+
+| Papel | E-mail | Senha |
+|---|---|---|
+| Admin | `admin@email.com` | `123456` |
+| Técnico | `ana.tecnico@email.com` | `123456` |
+| Cliente | cadastre em `/cadastro` | — |
+
+## Scripts
+
+```bash
+npm run dev     # desenvolvimento
+npm run build   # build de produção
+npm start       # serve o build
+npm run lint    # ESLint
+```
+
+## SEO
+
+Metadata e Open Graph estão em `app/layout.tsx`.
+
+A imagem de compartilhamento fica em:
+
+```text
+public/og-image.png
+```
+
+Tamanho recomendado: **1200×630**.
