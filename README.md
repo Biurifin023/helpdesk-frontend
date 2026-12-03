@@ -4,6 +4,13 @@ Interface web do sistema **HelpDesk** — plataforma de chamados de suporte com 
 
 Consome a API REST que fica na pasta `api` (porta `3333` por padrão).
 
+## Repositórios e deploys
+
+- Frontend (este repo): https://github.com/Biurifin023/helpdesk-frontend
+- Backend: https://github.com/Biurifin023/helpdesk-api
+- App: https://helpdesk-frontend-phi-eight.vercel.app
+- API: https://helpdesk-api-xeu1.onrender.com
+
 ## Tecnologias
 
 | Tecnologia | Uso |
