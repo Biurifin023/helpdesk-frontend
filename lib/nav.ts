@@ -24,10 +24,14 @@ export const profileByRole: Record<SidebarRole, string> = {
   CLIENTE: "/cliente/perfil",
 };
 
-export const userByRole: Record<
-  SidebarRole,
-  { name: string; email: string; initials: string }
-> = {
+export type SidebarUser = {
+  name: string;
+  email: string;
+  initials: string;
+  avatarUrl?: string | null;
+};
+
+export const userByRole: Record<SidebarRole, SidebarUser> = {
   ADMIN: { name: "Usuário Adm", email: "user.adm@test.com", initials: "UA" },
   TÉCNICO: { name: "Usuário Técnico", email: "user.tech@test.com", initials: "UT" },
   CLIENTE: { name: "Usuário Cliente", email: "user.client@test.com", initials: "UC" },

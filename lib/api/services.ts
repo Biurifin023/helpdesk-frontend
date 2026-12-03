@@ -40,3 +40,11 @@ export async function deactivateService(id: string): Promise<Service> {
   );
   return mapService(data.service);
 }
+
+export async function activateService(id: string): Promise<Service> {
+  const data = await apiFetch<{ service: ApiService }>(
+    `/services/${id}/activate`,
+    { method: "PATCH" },
+  );
+  return mapService(data.service);
+}

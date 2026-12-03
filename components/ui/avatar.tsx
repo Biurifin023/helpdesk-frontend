@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { avatarSrc } from "@/lib/api/profile";
 
 type AvatarProps = {
@@ -20,13 +23,20 @@ export function Avatar({
   src,
 }: AvatarProps) {
   const imageUrl = avatarSrc(src);
+  const [broken, setBroken] = useState(false);
 
-  if (imageUrl) {
+  useEffect(() => {
+    setBroken(false);
+  }, [imageUrl]);
+
+  if (imageUrl && !broken) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
+        key={imageUrl}
         src={imageUrl}
         alt={initials}
+        onError={() => setBroken(true)}
         className={`inline-flex shrink-0 rounded-full object-cover ${sizes[size]} ${className}`}
       />
     );

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/async-state";
 import {
   deleteOwnAccount,
+  fetchOwnProfile,
   updateOwnProfile,
   uploadOwnAvatar,
 } from "@/lib/api/profile";
@@ -58,11 +59,31 @@ export function ProfilePage({ role }: ProfilePageProps) {
   });
 
   useEffect(() => {
-    const stored = getStoredUser();
-    setUser(stored);
-    if (stored) {
-      reset({ name: stored.name, email: stored.email });
+    let cancelled = false;
+
+    async function loadProfile() {
+      const stored = getStoredUser();
+      if (stored && !cancelled) {
+        setUser(stored);
+        reset({ name: stored.name, email: stored.email });
+      }
+
+      try {
+        const fresh = await fetchOwnProfile();
+        if (cancelled) return;
+        const token = getToken();
+        if (token) saveSession(token, fresh);
+        setUser(fresh);
+        reset({ name: fresh.name, email: fresh.email });
+      } catch {
+        // Mantém dados locais se /auth/me falhar
+      }
     }
+
+    void loadProfile();
+    return () => {
+      cancelled = true;
+    };
   }, [reset]);
 
   function persistUser(next: AuthUser) {
@@ -159,7 +180,7 @@ export function ProfilePage({ role }: ProfilePageProps) {
                 <input
                   ref={fileRef}
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept="image/jpeg,image/jpg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                   className="hidden"
                   onChange={(event) => void onPickAvatar(event.target.files)}
                 />

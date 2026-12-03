@@ -8,6 +8,7 @@ import {
   ErrorState,
   LoadingState,
 } from "@/components/ui/async-state";
+import { Button } from "@/components/ui/button";
 import { listMyTickets } from "@/lib/api/tickets";
 import type { Ticket } from "@/lib/types";
 
@@ -43,7 +44,10 @@ export default function ClienteChamadosPage() {
   return (
     <AppShell role="CLIENTE" activeHref="/cliente/chamados">
       <div className="flex flex-col gap-6">
-        <h1 className="text-xl font-bold text-blue-dark">Meus chamados</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl font-bold text-blue-dark">Meus chamados</h1>
+          <Button href="/cliente/chamados/novo">Criar chamado</Button>
+        </div>
         {loading ? <LoadingState /> : null}
         {error ? <ErrorState message={error} /> : null}
         {!loading && !error && tickets.length === 0 ? (

@@ -10,7 +10,7 @@ const variants: Record<Variant, string> = {
 };
 
 const base =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-[5px] px-4 text-sm font-bold transition-colors";
+  "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[5px] px-4 text-sm font-bold transition-colors disabled:cursor-not-allowed";
 
 type CommonProps = {
   variant?: Variant;

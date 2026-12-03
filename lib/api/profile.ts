@@ -31,14 +31,32 @@ export async function deleteOwnAccount(): Promise<void> {
   });
 }
 
+function readTokenCookie(): string | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie
+    .split("; ")
+    .find((row) => row.startsWith("helpdesk_token="));
+  if (!match) return null;
+  return decodeURIComponent(match.split("=").slice(1).join("="));
+}
+
+export async function fetchOwnProfile(): Promise<AuthUser> {
+  const data = await apiFetch<UserResponse>("/auth/me");
+  return data.user;
+}
+
 export async function uploadOwnAvatar(file: File): Promise<AuthUser> {
-  const token = getToken();
+  const token = getToken() ?? readTokenCookie();
+  if (!token) {
+    throw new ApiError("Não autenticado", 401);
+  }
+
   const body = new FormData();
   body.append("avatar", file);
 
   const res = await fetch(apiUrl("/auth/avatar"), {
     method: "PATCH",
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    headers: { Authorization: `Bearer ${token}` },
     body,
   });
 

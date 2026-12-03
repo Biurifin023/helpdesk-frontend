@@ -9,7 +9,11 @@ import {
   ErrorState,
   LoadingState,
 } from "@/components/ui/async-state";
-import { deactivateService, listServices } from "@/lib/api/services";
+import {
+  activateService,
+  deactivateService,
+  listServices,
+} from "@/lib/api/services";
 import type { Service } from "@/lib/types";
 
 const th = "px-4 py-3 text-left text-xs font-bold text-gray-400";
@@ -50,6 +54,24 @@ export default function AdminServicosPage() {
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao desativar serviço");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function onActivate(service: Service) {
+    if (service.active) return;
+    if (!window.confirm(`Reativar o serviço "${service.name}"?`)) return;
+
+    setBusyId(service.id);
+    setError(null);
+    try {
+      const updated = await activateService(service.id);
+      setServices((current) =>
+        current.map((item) => (item.id === updated.id ? updated : item)),
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erro ao reativar serviço");
     } finally {
       setBusyId(null);
     }
@@ -111,7 +133,17 @@ export default function AdminServicosPage() {
                           >
                             {busyId === service.id ? "..." : "Desativar"}
                           </Button>
-                        ) : null}
+                        ) : (
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            className="h-8 px-3 text-xs"
+                            disabled={busyId === service.id}
+                            onClick={() => void onActivate(service)}
+                          >
+                            {busyId === service.id ? "..." : "Reativar"}
+                          </Button>
+                        )}
                       </span>
                     </td>
                   </tr>

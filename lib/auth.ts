@@ -55,6 +55,9 @@ export function saveSession(token: string, user: AuthUser) {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
   setCookie(TOKEN_COOKIE, token);
   setCookie(ROLE_COOKIE, user.role);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("helpdesk:session"));
+  }
 }
 
 export function clearSession() {

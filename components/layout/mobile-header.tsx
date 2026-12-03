@@ -6,13 +6,15 @@ import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/ui/avatar";
 import { Logo } from "@/components/ui/logo";
 import { NavIcon } from "@/components/layout/nav-icons";
-import { clearSession, getStoredUser } from "@/lib/auth";
+import { clearSession, getStoredUser, getToken, saveSession } from "@/lib/auth";
+import { fetchOwnProfile } from "@/lib/api/profile";
 import { initialsFromName } from "@/lib/roles";
 import {
   navByRole,
   profileByRole,
   userByRole,
   type SidebarRole,
+  type SidebarUser,
 } from "@/lib/nav";
 
 type MobileHeaderProps = {
@@ -20,21 +22,54 @@ type MobileHeaderProps = {
   activeHref?: string;
 };
 
+function toSidebarUser(user: {
+  name: string;
+  email: string;
+  avatarUrl?: string | null;
+}): SidebarUser {
+  return {
+    name: user.name,
+    email: user.email,
+    initials: initialsFromName(user.name),
+    avatarUrl: user.avatarUrl ?? null,
+  };
+}
+
 export function MobileHeader({ role, activeHref }: MobileHeaderProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const items = navByRole[role];
   const fallback = userByRole[role];
-  const [user, setUser] = useState(fallback);
+  const [user, setUser] = useState<SidebarUser>(fallback);
 
   useEffect(() => {
-    const stored = getStoredUser();
-    if (!stored) return;
-    setUser({
-      name: stored.name,
-      email: stored.email,
-      initials: initialsFromName(stored.name),
-    });
+    let cancelled = false;
+
+    function syncFromStorage() {
+      const stored = getStoredUser();
+      if (!stored) return;
+      setUser(toSidebarUser(stored));
+    }
+
+    async function syncFromApi() {
+      syncFromStorage();
+      try {
+        const fresh = await fetchOwnProfile();
+        if (cancelled) return;
+        const token = getToken();
+        if (token) saveSession(token, fresh);
+        setUser(toSidebarUser(fresh));
+      } catch {
+        // Mantém o que já estiver no storage
+      }
+    }
+
+    void syncFromApi();
+    window.addEventListener("helpdesk:session", syncFromStorage);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("helpdesk:session", syncFromStorage);
+    };
   }, []);
 
   useEffect(() => {
@@ -73,7 +108,7 @@ export function MobileHeader({ role, activeHref }: MobileHeaderProps) {
         <Logo variant="light" role={role} />
 
         <Link href={profileByRole[role]} aria-label={user.name}>
-          <Avatar initials={user.initials} size="lg" />
+          <Avatar initials={user.initials} size="lg" src={user.avatarUrl} />
         </Link>
       </header>
 
@@ -133,7 +168,7 @@ export function MobileHeader({ role, activeHref }: MobileHeaderProps) {
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-3 px-4 py-4"
               >
-                <Avatar initials={user.initials} size="md" />
+                <Avatar initials={user.initials} size="md" src={user.avatarUrl} />
                 <div className="flex min-w-0 flex-col">
                   <span className="truncate text-xs font-bold text-white">{user.name}</span>
                   <span className="truncate text-xxs text-gray-400">{user.email}</span>
@@ -142,7 +177,7 @@ export function MobileHeader({ role, activeHref }: MobileHeaderProps) {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full px-4 pb-5 text-left text-xs font-bold text-gray-400 hover:text-white"
+                className="mb-5 ml-4 w-fit cursor-pointer text-left text-xs font-bold text-gray-400 hover:text-feedback-danger"
               >
                 Sair
               </button>
