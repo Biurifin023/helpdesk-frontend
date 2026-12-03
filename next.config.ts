@@ -1,12 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  experimental: {
-    agentFeedback: true,
-  },
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components / Instant Navigations quebram o build de rotas
+  // dinâmicas client-only ([id]) no Vercel — mantemos o App Router padrão.
   turbopack: {
     rules: {
       "*.css": {
